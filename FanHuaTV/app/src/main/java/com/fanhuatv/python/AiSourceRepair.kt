@@ -105,7 +105,7 @@ object AiSourceRepair {
             add("messages", com.google.gson.JsonParser.parseString(
                 com.google.gson.Gson().toJson(listOf(mapOf("role" to "user", "content" to "回复：测试通过")))
             ))
-            addProperty("max_tokens", 30)
+            addProperty("max_tokens", 512)
             addProperty("temperature", 0.1)
         }.toString()
         return runCatching {
