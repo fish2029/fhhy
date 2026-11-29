@@ -253,7 +253,9 @@ class SettingsViewModel @Inject constructor(
                 onResult("", "读取脚本内容失败")
                 return@launch
             }
-            val r = AiSourceRepair.repair(url, key, model, script, errorText)
+            val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                AiSourceRepair.repair(url, key, model, script, errorText)
+            }
             onResult(r.fixedScript ?: "", r.message)
         }
     }
