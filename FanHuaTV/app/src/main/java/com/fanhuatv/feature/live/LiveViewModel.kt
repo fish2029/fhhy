@@ -7,7 +7,6 @@ import com.fanhuatv.core.model.LiveChannel
 import com.fanhuatv.core.storage.MainRepository
 import com.fanhuatv.core.storage.SettingsDataStore
 import com.fanhuatv.core.util.Resource
-import com.fanhuatv.player.Media3Engine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LiveViewModel @Inject constructor(
     private val repository: MainRepository,
-    private val settings: SettingsDataStore,
-    val engine: Media3Engine
+    private val settings: SettingsDataStore
 ) : ViewModel() {
 
     val liveUrl = settings.liveUrl
