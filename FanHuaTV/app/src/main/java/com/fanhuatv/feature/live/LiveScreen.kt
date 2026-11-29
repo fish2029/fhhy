@@ -88,14 +88,30 @@ private fun LivePlayerPanel(
     var currentGroup by remember { mutableStateOf(0) }
     var currentChannel by remember { mutableStateOf<LiveChannel?>(null) }
     var playError by remember { mutableStateOf("") }
+    var playInProgress by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    fun playChannel(ch: LiveChannel) {
+    fun playChannel(ch: LiveChannel, isRetry: Boolean = false) {
         currentChannel = ch
-        lastChannelKey = ch.group + "|" + ch.name + "|" + ch.url
         playError = ""
         scope.launch {
-            engine.play(ch.url, 1f)?.let { playError = it }
+            playInProgress = true
+            val err = engine.play(ch.url, 1f)
+            playInProgress = false
+            if (err != null) {
+                playError = err
+                return@launch
+            }
+            lastChannelKey = ch.group + "|" + ch.name + "|" + ch.url
+            // 播放页退出时会释放播放器，可能正好砍掉刚起的直播：
+            // 稍等片刻核查，没在播就补播一次（只补一次，不循环换源）
+            if (!isRetry) {
+                kotlinx.coroutines.delay(2000)
+                if (!playInProgress) {
+                    val p = engine.get()
+                    if (!p.isPlaying && p.playbackState != Player.STATE_ENDED) playChannel(ch, isRetry = true)
+                }
+            }
         }
     }
 
@@ -111,8 +127,9 @@ private fun LivePlayerPanel(
         }
     }
 
-    // 播放错误透传到画面上提示；离开直播页暂停，避免声音在别的页继续响
-    DisposableEffect(engine) {
+    // 从别的页回到直播页：如果频道还在但播放没接着（被播放页释放砍掉），补播
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(engine, lifecycleOwner) {
         val player = engine.get()
         val listener = object : Player.Listener {
             override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
@@ -120,7 +137,15 @@ private fun LivePlayerPanel(
             }
         }
         player.addListener(listener)
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                val ch = currentChannel
+                if (ch != null && !playInProgress && !player.isPlaying) playChannel(ch, isRetry = true)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             player.removeListener(listener)
             player.pause()
         }
@@ -164,15 +189,47 @@ private fun LivePlayerPanel(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
+            } else if (playInProgress) {
+                Surface(
+                    color = Color.Black.copy(alpha = 0.6f),
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.align(Alignment.Center)
+                ) {
+                    Text(
+                        "正在连接频道…",
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
             }
         }
 
-        // ── 频道信息 + 操作条 ──
+        // ── 第一排：频道标志 + 频道名 ──
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1f)) {
+            val logo = currentChannel?.logo.orEmpty()
+            if (logo.isNotBlank()) {
+                coil.compose.AsyncImage(
+                    model = logo,
+                    contentDescription = currentChannel?.name,
+                    modifier = Modifier.height(36.dp).widthIn(max = 96.dp)
+                )
+            } else {
+                Box(
+                    Modifier.height(36.dp).widthIn(max = 96.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    androidx.compose.material3.Icon(
+                        androidx.compose.material.icons.Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        tint = com.fanhuatv.ui.theme.Accent
+                    )
+                }
+            }
+            Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(
                     currentChannel?.name ?: "直播",
                     color = com.fanhuatv.ui.theme.TextPrimary,
@@ -191,6 +248,8 @@ private fun LivePlayerPanel(
                 Text("配置直播源", fontSize = 12.sp)
             }
         }
+
+        // ── 第二排：功能按钮 ──
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
