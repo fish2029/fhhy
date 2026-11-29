@@ -7,6 +7,7 @@ import com.fanhuatv.core.model.LiveChannel
 import com.fanhuatv.core.storage.MainRepository
 import com.fanhuatv.core.storage.SettingsDataStore
 import com.fanhuatv.core.util.Resource
+import com.fanhuatv.player.Media3Engine
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class LiveViewModel @Inject constructor(
     private val repository: MainRepository,
-    private val settings: SettingsDataStore
+    private val settings: SettingsDataStore,
+    val engine: Media3Engine
 ) : ViewModel() {
 
     val liveUrl = settings.liveUrl
@@ -39,5 +41,24 @@ class LiveViewModel @Inject constructor(
             // format 传 auto：订阅里 txt/m3u 都有，按内容自动识别，别写死
             _channels.value = repository.loadLive(url, fromConfig?.format?.ifBlank { "auto" } ?: "auto")
         }
+    }
+
+    /** 在直播页内直接起播（不跳播放器页）；err 非 null 表示起播失败，交给界面提示 */
+    fun play(channel: LiveChannel, onResult: (String?) -> Unit = {}) {
+        viewModelScope.launch {
+            val err = engine.play(channel.url)
+            if (err == null) {
+                // 进程内记住上次看的频道：下次进直播页接着播（对齐繁华影视的 keep 逻辑）
+                lastUrl = channel.url
+                lastName = channel.name
+            }
+            onResult(err)
+        }
+    }
+
+    companion object {
+        /** 上次看的频道（仅内存，进程活着就有效） */
+        var lastUrl: String = ""
+        var lastName: String = ""
     }
 }
