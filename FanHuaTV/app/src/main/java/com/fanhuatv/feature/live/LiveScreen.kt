@@ -4,6 +4,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -223,7 +225,7 @@ private fun LivePlayerPanel(
                     contentAlignment = Alignment.CenterStart
                 ) {
                     androidx.compose.material3.Icon(
-                        androidx.compose.material.icons.Icons.Filled.PlayArrow,
+                        Icons.Filled.PlayArrow,
                         contentDescription = null,
                         tint = com.fanhuatv.ui.theme.Accent
                     )
