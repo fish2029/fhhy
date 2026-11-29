@@ -9,8 +9,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -217,7 +216,7 @@ private fun LivePlayLayout(
         Surface(color = BgSurface) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ChannelLogo(current?.logo, current?.name.orEmpty(), 60.dp, 45.dp)
+                    ChannelLogo(current?.logo.orEmpty(), current?.name.orEmpty(), 60.dp, 45.dp)
                     Spacer(Modifier.width(12.dp))
                     Text(
                         current?.name ?: "未选择频道",
