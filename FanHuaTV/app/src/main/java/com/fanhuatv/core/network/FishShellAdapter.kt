@@ -138,7 +138,8 @@ object FishShellAdapter {
                             key = str(o, "name").ifBlank { "live" },
                             name = str(o, "name").ifBlank { "直播" },
                             url = url,
-                            format = "m3u",
+                            // 后台 lives 里的源 txt/m3u 都有，交给加载时按内容识别，别写死
+                            format = "auto",
                             enabled = true
                         )
                     )

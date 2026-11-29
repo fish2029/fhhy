@@ -216,14 +216,22 @@ class ConfigParser @Inject constructor(private val gson: Gson) {
         return result
     }
 
-    /** txt: 央视综合,http://...  （逗号或 # 分隔） */
-    private fun parseTxt(raw: String): List<LiveChannel> =
-        raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.mapNotNull { line ->
-            val parts = line.split(Regex("[,#\\s]+"), limit = 2)
-            if (parts.size == 2 && parts[1].startsWith("http")) {
-                LiveChannel(parts[0], parts[1])
-            } else null
+    /** txt: TVBox 直播格式——`分组名,#genre#` 声明分组，`台名,http://...` 是频道（同名多行=多源） */
+    private fun parseTxt(raw: String): List<LiveChannel> {
+        val result = mutableListOf<LiveChannel>()
+        var group = "默认"
+        raw.lines().map { it.trim() }.filter { it.isNotEmpty() }.forEach { line ->
+            if (line.endsWith("#genre#")) {
+                group = line.removeSuffix("#genre#").trimEnd(',', '，', ':', '：').trim().ifBlank { "默认" }
+            } else {
+                val parts = line.split(Regex("[,#\\s]+"), limit = 2)
+                if (parts.size == 2 && parts[1].startsWith("http")) {
+                    result.add(LiveChannel(parts[0], parts[1], group))
+                }
+            }
         }
+        return result
+    }
 
     private fun regexAttr(line: String, key: String): String? {
         val regex = Regex("$key=\"([^\"]*)\"")
