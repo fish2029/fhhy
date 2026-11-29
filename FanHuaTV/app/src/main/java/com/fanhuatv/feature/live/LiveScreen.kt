@@ -3,6 +3,7 @@ package com.fanhuatv.feature.live
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -35,10 +37,6 @@ import com.fanhuatv.ui.theme.BgPrimary
 import com.fanhuatv.ui.theme.BgSurface
 import com.fanhuatv.ui.theme.TextPrimary
 import com.fanhuatv.ui.theme.TextSecondary
-import com.fanhuatv.ui.theme.buttonShape
-import com.fanhuatv.ui.theme.materialButtonBackground
-import com.fanhuatv.ui.theme.materialButtonColors
-import com.fanhuatv.ui.theme.materialButtonTextColor
 import kotlinx.coroutines.delay
 
 /**
@@ -69,11 +67,13 @@ fun LiveScreen(
                 Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = { navController.navigate(com.fanhuatv.navigation.Routes.CONFIG) },
-                    shape = buttonShape(),
-                    colors = materialButtonColors(),
-                    modifier = Modifier.then(materialButtonBackground())
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.background(
+                        Brush.horizontalGradient(listOf(Color(0xFF7B5FE0), Color(0xFFB06DE6))),
+                        RoundedCornerShape(50)
+                    )
                 ) {
-                    Text("去配置", color = materialButtonTextColor())
+                    Text("去配置", color = Color.Black)
                 }
             }
         }
@@ -89,10 +89,12 @@ fun LiveScreen(
                 Text(state.message, color = TextPrimary)
                 Button(
                     onClick = { vm.loadChannels() },
-                    shape = buttonShape(),
-                    colors = materialButtonColors(),
-                    modifier = Modifier.then(materialButtonBackground())
-                ) { Text("重试", color = materialButtonTextColor()) }
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier.background(
+                        Brush.horizontalGradient(listOf(Color(0xFF7B5FE0), Color(0xFFB06DE6))),
+                        RoundedCornerShape(50)
+                    )
+                ) { Text("重试", color = Color.Black) }
             }
         }
         is Resource.Success -> LivePlayLayout(state.data, vm, navController)
@@ -118,6 +120,8 @@ private fun LivePlayLayout(
         mutableStateOf(lastChannel?.url ?: groups.firstOrNull()?.second?.firstOrNull()?.url.orEmpty())
     }
     var playError by remember { mutableStateOf<String?>(null) }
+    // 当前节目（EPG）：换台时 ViewModel 拉节目单，这里收状态显示
+    val epgNow by vm.epgNow.collectAsStateWithLifecycle()
 
     val groupChannels = groups.getOrNull(groupIndex)?.second ?: emptyList()
     val current = channels.firstOrNull { it.url == currentUrl }
@@ -129,6 +133,7 @@ private fun LivePlayLayout(
     fun play(ch: LiveChannel) {
         currentUrl = ch.url
         playError = null
+        vm.refreshEpg(ch.name)
         vm.play(ch) { err -> if (err != null) playError = err }
     }
 
@@ -218,15 +223,28 @@ private fun LivePlayLayout(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ChannelLogo(current?.logo.orEmpty(), current?.name.orEmpty(), 60.dp, 45.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text(
-                        current?.name ?: "未选择频道",
-                        color = TextPrimary,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            current?.name ?: "未选择频道",
+                            color = TextPrimary,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        // EPG 当前节目：有节目单才显示，超宽跑马灯滚动
+                        if (epgNow.isNotBlank()) {
+                            Text(
+                                epgNow,
+                                color = TextSecondary,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .basicMarquee()
+                            )
+                        }
+                    }
                     TextButton(onClick = { navController.navigate(com.fanhuatv.navigation.Routes.CONFIG) }) {
                         Text("配置直播源", fontSize = 12.sp)
                     }
@@ -320,16 +338,22 @@ private fun ChannelLogo(logo: String, name: String, width: androidx.compose.ui.u
     }
 }
 
-/** 功能按钮：样式跟首页一套（全局主题的形状/配色/文字色） */
+/** 功能按钮：胶囊形+固定紫色渐变（不跟主题走），文字黑色 */
 @Composable
 private fun LiveButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Button(
         onClick = onClick,
-        shape = buttonShape(),
-        colors = materialButtonColors(),
-        modifier = modifier.then(materialButtonBackground()),
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent,
+            contentColor = Color.Black
+        ),
+        modifier = modifier.background(
+            Brush.horizontalGradient(listOf(Color(0xFF7B5FE0), Color(0xFFB06DE6))),
+            RoundedCornerShape(50)
+        ),
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)
     ) {
-        Text(text, color = materialButtonTextColor(), fontSize = 12.sp, maxLines = 1)
+        Text(text, color = Color.Black, fontSize = 12.sp, maxLines = 1)
     }
 }

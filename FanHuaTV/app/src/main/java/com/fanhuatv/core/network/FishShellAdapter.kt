@@ -140,6 +140,7 @@ object FishShellAdapter {
                             url = url,
                             // 后台 lives 里的源 txt/m3u 都有，交给加载时按内容识别，别写死
                             format = "auto",
+                            epg = str(o, "epg"),
                             enabled = true
                         )
                     )

@@ -33,6 +33,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.Response
+import okhttp3.ResponseBody
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -1101,6 +1103,9 @@ class MainRepository @Inject constructor(
         android.util.Log.w("FanHuaTV", "播放失败（非 jar/py 源且无地址）：source=${item.source} siteKey=${item.siteKey} id=${item.id.take(60)} title=${item.title} playUrl=${item.playUrl.take(60)}")
         return Resource.Error("未取到播放地址（该影片来自「${item.source.ifBlank { "未知" }}」源，非咕噜等 jar 站点；站点表 ${jarSites.size} 条，key=${item.siteKey.ifBlank { "空" }}）。请从咕噜分类进入，或换站点/换一集")
     }
+
+    /** 直播页节目单等场景：取任意地址的原文（不解析，交给调用方） */
+    suspend fun fetchRawText(url: String): Response<ResponseBody> = api.fetchLiveText(url)
 
     suspend fun loadLive(url: String, format: String): Resource<List<LiveChannel>> {
         if (url.isBlank()) return Resource.Error("未配置直播源")

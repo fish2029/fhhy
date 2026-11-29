@@ -127,6 +127,8 @@ data class LiveSource(
     @SerializedName("url") val url: String = "",
     @SerializedName("format") val format: String = "m3u", // m3u | txt
     @SerializedName("template") val template: String = "",
+    // 节目单地址模板，如 https://epg.xxx/?ch={name}&date={date}，占位符运行时替换
+    @SerializedName("epg") val epg: String = "",
     @SerializedName("enabled") val enabled: Boolean = true
 )
 
