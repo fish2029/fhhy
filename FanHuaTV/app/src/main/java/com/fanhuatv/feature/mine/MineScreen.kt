@@ -12,7 +12,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -297,14 +299,36 @@ fun MineScreen(
         )
     }
 
-    // AI 修源配置弹窗：接口地址 / 密钥 / 模型名（模型可空，默认 gpt-3.5-turbo）
+    // AI 修源配置弹窗：接口地址 / 密钥 / 模型名（可自动拉取模型列表勾选导入，带测试按钮）
     if (showAiConfig) {
         val savedAiUrl by vm.aiUrl.collectAsStateWithLifecycle()
         val savedAiKey by vm.aiKey.collectAsStateWithLifecycle()
         val savedAiModel by vm.aiModel.collectAsStateWithLifecycle()
+        val savedModelList by vm.aiModelList.collectAsStateWithLifecycle()
         var urlInput by remember(showAiConfig) { mutableStateOf(savedAiUrl) }
         var keyInput by remember(showAiConfig) { mutableStateOf(savedAiKey) }
         var modelInput by remember(showAiConfig) { mutableStateOf(savedAiModel) }
+        var aiStatus by remember(showAiConfig) { mutableStateOf("") }
+        var aiBusy by remember(showAiConfig) { mutableStateOf(false) }
+        var showModelPick by remember(showAiConfig) { mutableStateOf(false) }
+        var fetchedModels by remember(showAiConfig) { mutableStateOf<List<String>>(emptyList()) }
+
+        // 填好地址和密钥后，打开弹窗自动拉一次模型列表并弹出勾选
+        LaunchedEffect(showAiConfig) {
+            if (savedAiUrl.isNotBlank() && savedAiKey.isNotBlank() && !aiBusy) {
+                aiBusy = true
+                aiStatus = "正在获取模型列表…"
+                vm.fetchAiModels(savedAiUrl, savedAiKey) { list, msg ->
+                    aiBusy = false
+                    aiStatus = msg
+                    if (list.isNotEmpty()) {
+                        fetchedModels = list
+                        showModelPick = true
+                    }
+                }
+            }
+        }
+
         AlertDialog(
             onDismissRequest = { showAiConfig = false },
             title = { Text("AI 修源配置") },
@@ -334,6 +358,49 @@ fun MineScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TextButton(
+                            enabled = !aiBusy && urlInput.isNotBlank() && keyInput.isNotBlank(),
+                            onClick = {
+                                aiBusy = true
+                                aiStatus = "正在获取模型列表…"
+                                vm.fetchAiModels(urlInput, keyInput) { list, msg ->
+                                    aiBusy = false
+                                    aiStatus = msg
+                                    if (list.isNotEmpty()) {
+                                        fetchedModels = list
+                                        showModelPick = true
+                                    }
+                                }
+                            }
+                        ) { Text("获取模型列表") }
+                        TextButton(
+                            enabled = !aiBusy && urlInput.isNotBlank() && keyInput.isNotBlank(),
+                            onClick = {
+                                aiBusy = true
+                                aiStatus = "正在测试 AI 接口…"
+                                vm.testAiChat(urlInput, keyInput, modelInput) { msg ->
+                                    aiBusy = false
+                                    aiStatus = msg
+                                }
+                            }
+                        ) { Text("测试") }
+                    }
+                    if (aiStatus.isNotBlank()) {
+                        Text(aiStatus, color = TextSecondary, fontSize = 11.sp)
+                    }
+                    if (savedModelList.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "已导入 ${savedModelList.size} 个模型，点此重新勾选",
+                            color = Accent, fontSize = 11.sp,
+                            modifier = Modifier.clickable {
+                                fetchedModels = savedModelList
+                                showModelPick = true
+                            }
+                        )
+                    }
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "配置好后，PY 脚本管理里诊断脚本报错时，可点「AI 试着修一下」自动修复",
@@ -351,6 +418,57 @@ fun MineScreen(
                 TextButton(onClick = { showAiConfig = false }) { Text("取消") }
             }
         )
+
+        // 模型勾选弹窗：全选 / 全不选 / 确定导入
+        if (showModelPick && fetchedModels.isNotEmpty()) {
+            val checked = remember(showModelPick, fetchedModels) {
+                mutableStateListOf<String>().apply {
+                    if (modelInput in fetchedModels) add(modelInput)
+                }
+            }
+            AlertDialog(
+                onDismissRequest = { showModelPick = false },
+                title = { Text("选择模型（${fetchedModels.size} 个）") },
+                text = {
+                    Column {
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            TextButton(onClick = { checked.clear(); checked.addAll(fetchedModels) }) { Text("全选") }
+                            TextButton(onClick = { checked.clear() }) { Text("全不选") }
+                        }
+                        Column(
+                            modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())
+                        ) {
+                            fetchedModels.forEach { m ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        if (m in checked) checked.remove(m) else checked.add(m)
+                                    }.padding(vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Checkbox(
+                                        checked = m in checked,
+                                        onCheckedChange = { if (it) checked.add(m) else checked.remove(m) }
+                                    )
+                                    Text(m, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (checked.isNotEmpty()) {
+                            vm.saveAiModels(checked.toList())
+                            modelInput = checked.first()
+                        }
+                        showModelPick = false
+                    }) { Text("确定") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showModelPick = false }) { Text("取消") }
+                }
+            )
+        }
     }
 }
 

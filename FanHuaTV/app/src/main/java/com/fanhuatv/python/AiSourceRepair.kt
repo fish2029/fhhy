@@ -67,4 +67,67 @@ object AiSourceRepair {
             Result(fixed, "修复方案已生成")
         }.getOrElse { Result(null, "AI 调用失败：${it.message ?: "网络异常"}") }
     }
+
+    /** 拉取接口的模型列表（GET {base}/models）：成功返回 id 列表，失败返回 null + 提示 */
+    fun fetchModels(url: String, key: String): Pair<List<String>?, String> {
+        if (url.isBlank() || key.isBlank()) return null to "请先填写接口地址和密钥"
+        val base = url.trim().removeSuffix("/chat/completions").trimEnd('/')
+        val endpoint = if (base.endsWith("/models")) base else "$base/models"
+        return runCatching {
+            val conn = java.net.URL(endpoint).openConnection() as java.net.HttpURLConnection
+            conn.connectTimeout = 15000
+            conn.readTimeout = 30000
+            conn.setRequestProperty("Authorization", "Bearer $key")
+            val respText = if (conn.responseCode in 200..299) {
+                conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+            } else {
+                val err = conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) }
+                return null to "接口返回 ${conn.responseCode}：${err?.take(300) ?: "无详情"}"
+            }
+            val arr = com.google.gson.JsonParser.parseString(respText).asJsonObject
+                .getAsJsonArray("data")
+            val ids = arr?.mapNotNull { e ->
+                (e as? com.google.gson.JsonObject)?.get("id")?.asString
+            } ?: emptyList()
+            if (ids.isEmpty()) null to "接口没有返回任何模型"
+            else ids to "获取到 ${ids.size} 个模型"
+        }.getOrElse { null to "拉取失败：${it.message ?: "网络异常"}" }
+    }
+
+    /** 测试连通：发一句最小对话，返回 AI 回复或错误信息 */
+    fun testChat(url: String, key: String, model: String): String {
+        if (url.isBlank() || key.isBlank()) return "请先填写接口地址和密钥"
+        val endpoint = if (url.contains("/chat/completions")) url
+        else url.trimEnd('/') + "/chat/completions"
+        val modelName = model.ifBlank { "gpt-3.5-turbo" }
+        val body = com.google.gson.JsonObject().apply {
+            addProperty("model", modelName)
+            add("messages", com.google.gson.JsonParser.parseString(
+                com.google.gson.Gson().toJson(listOf(mapOf("role" to "user", "content" to "回复：测试通过")))
+            ))
+            addProperty("max_tokens", 30)
+            addProperty("temperature", 0.1)
+        }.toString()
+        return runCatching {
+            val conn = java.net.URL(endpoint).openConnection() as java.net.HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 15000
+            conn.readTimeout = 60000
+            conn.doOutput = true
+            conn.setRequestProperty("Content-Type", "application/json")
+            conn.setRequestProperty("Authorization", "Bearer $key")
+            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            val respText = if (conn.responseCode in 200..299) {
+                conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
+            } else {
+                val err = conn.errorStream?.use { it.readBytes().toString(Charsets.UTF_8) }
+                return "接口返回 ${conn.responseCode}：${err?.take(300) ?: "无详情"}"
+            }
+            val content = com.google.gson.JsonParser.parseString(respText).asJsonObject
+                .getAsJsonArray("choices")?.get(0)?.asJsonObject
+                ?.getAsJsonObject("message")?.get("content")?.asString
+            if (content.isNullOrBlank()) "接口未返回内容"
+            else "测试通过，AI 回复：${content.take(80)}"
+        }.getOrElse { "测试失败：${it.message ?: "网络异常"}" }
+    }
 }

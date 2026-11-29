@@ -80,6 +80,12 @@ fun PyScriptScreen(
     // AI 修源：aiRepairResult.first 为修复后的脚本（空表示失败），second 为提示信息
     var aiRepairing by remember { mutableStateOf(false) }
     var aiRepairResult by remember { mutableStateOf<Pair<String, String>?>(null) }
+    // 修源现场选模型：默认用配置里选定的模型，可临时切换
+    val aiModels by vm.aiModelList.collectAsStateWithLifecycle()
+    val savedAiModel by vm.aiModel.collectAsStateWithLifecycle()
+    var repairModel by remember { mutableStateOf("") }
+    LaunchedEffect(savedAiModel) { if (repairModel.isBlank()) repairModel = savedAiModel }
+    var showModelPick by remember { mutableStateOf(false) }
 
     // 批量导入：待导入文件列表（唯一 key + 文件名 + 内容）
     val context = LocalContext.current
@@ -357,6 +363,17 @@ fun PyScriptScreen(
                         .heightIn(max = 420.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
+                    if (aiModels.isNotEmpty()) {
+                        Text(
+                            "AI 模型：${repairModel.ifBlank { "默认" }}（点按更换）",
+                            color = Accent, fontSize = 12.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showModelPick = true }
+                                .padding(vertical = 4.dp)
+                        )
+                        Spacer(Modifier.height(6.dp))
+                    }
                     Text(log, fontSize = 12.sp)
                 }
             },
@@ -366,13 +383,46 @@ fun PyScriptScreen(
                     enabled = !aiRepairing,
                     onClick = {
                         aiRepairing = true
-                        vm.aiRepair(id, log) { fixed, msg ->
+                        vm.aiRepair(id, log, repairModel) { fixed, msg ->
                             aiRepairing = false
                             aiRepairResult = fixed to msg
                         }
                     }
                 ) { Text(if (aiRepairing) "AI 修复中…" else "AI 试着修一下") }
             }
+        )
+    }
+
+    // 修源模型选择弹窗：从已导入的模型列表里单选
+    if (showModelPick) {
+        AlertDialog(
+            onDismissRequest = { showModelPick = false },
+            title = { Text("选择修源模型") },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())
+                ) {
+                    aiModels.forEach { m ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                repairModel = m
+                                vm.saveAiModel(m)
+                                showModelPick = false
+                            }.padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(selected = repairModel == m, onClick = {
+                                repairModel = m
+                                vm.saveAiModel(m)
+                                showModelPick = false
+                            })
+                            Spacer(Modifier.width(8.dp))
+                            Text(m, fontSize = 13.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showModelPick = false }) { Text("关闭") } }
         )
     }
 

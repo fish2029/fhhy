@@ -235,15 +235,53 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    val aiModelList: StateFlow<List<String>> = settings.aiModelList
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** 拉取接口的模型列表：onResult(列表, 提示)，列表为空表示失败 */
+    fun fetchAiModels(url: String, key: String, onResult: (List<String>, String) -> Unit) {
+        viewModelScope.launch {
+            val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                AiSourceRepair.fetchModels(url, key)
+            }
+            onResult(r.first ?: emptyList(), r.second)
+        }
+    }
+
+    /** 保存勾选导入的模型列表；当前模型不在列表里时切到第一个勾选项 */
+    fun saveAiModels(models: List<String>) {
+        viewModelScope.launch {
+            settings.setAiModelList(models)
+            val current = settings.aiModel.first()
+            if (models.isNotEmpty() && current !in models) settings.setAiModel(models.first())
+        }
+    }
+
+    /** 只切换当前修源用的模型 */
+    fun saveAiModel(model: String) {
+        viewModelScope.launch { settings.setAiModel(model) }
+    }
+
+    /** 测试 AI 配置：发一句最小对话，结果通过 onResult 返回提示文本 */
+    fun testAiChat(url: String, key: String, model: String, onResult: (String) -> Unit) {
+        viewModelScope.launch {
+            val msg = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                AiSourceRepair.testChat(url, key, model)
+            }
+            onResult(msg)
+        }
+    }
+
     /**
      * 用 AI 修复指定脚本：取脚本内容 + 报错文本发给配置好的接口，
      * 结果通过 onResult(fixedScript, message) 回调；fixedScript 为空表示失败。
+     * modelOverride 非空时优先使用该模型（修源现场临时选模型）。
      */
-    fun aiRepair(scriptId: String, errorText: String, onResult: (String, String) -> Unit) {
+    fun aiRepair(scriptId: String, errorText: String, modelOverride: String = "", onResult: (String, String) -> Unit) {
         viewModelScope.launch {
             val url = settings.aiUrl.first()
             val key = settings.aiKey.first()
-            val model = settings.aiModel.first()
+            val model = modelOverride.ifBlank { settings.aiModel.first() }
             if (url.isBlank() || key.isBlank()) {
                 onResult("", "请先在「我的」页配置 AI 接口地址和密钥")
                 return@launch
