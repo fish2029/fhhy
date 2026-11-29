@@ -47,6 +47,11 @@ fun MineScreen(
     var showHotUpdate by remember { mutableStateOf(false) }
     var showDanmaku by remember { mutableStateOf(false) }
     var showAiConfig by remember { mutableStateOf(false) }
+    // AI 修源配置：提前订阅，保证弹窗打开时已读到存档值（否则初始值抓到空，看起来像没保存）
+    val savedAiUrl by vm.aiUrl.collectAsStateWithLifecycle()
+    val savedAiKey by vm.aiKey.collectAsStateWithLifecycle()
+    val savedAiModel by vm.aiModel.collectAsStateWithLifecycle()
+    val savedModelList by vm.aiModelList.collectAsStateWithLifecycle()
 
     Column(modifier = Modifier.fillMaxSize()) {
         // 头部：品牌标识
@@ -301,13 +306,9 @@ fun MineScreen(
 
     // AI 修源配置弹窗：接口地址 / 密钥 / 模型名（可自动拉取模型列表勾选导入，带测试按钮）
     if (showAiConfig) {
-        val savedAiUrl by vm.aiUrl.collectAsStateWithLifecycle()
-        val savedAiKey by vm.aiKey.collectAsStateWithLifecycle()
-        val savedAiModel by vm.aiModel.collectAsStateWithLifecycle()
-        val savedModelList by vm.aiModelList.collectAsStateWithLifecycle()
-        var urlInput by remember(showAiConfig) { mutableStateOf(savedAiUrl) }
-        var keyInput by remember(showAiConfig) { mutableStateOf(savedAiKey) }
-        var modelInput by remember(showAiConfig) { mutableStateOf(savedAiModel) }
+        var urlInput by remember(showAiConfig, savedAiUrl) { mutableStateOf(savedAiUrl) }
+        var keyInput by remember(showAiConfig, savedAiKey) { mutableStateOf(savedAiKey) }
+        var modelInput by remember(showAiConfig, savedAiModel) { mutableStateOf(savedAiModel) }
         var aiStatus by remember(showAiConfig) { mutableStateOf("") }
         var aiBusy by remember(showAiConfig) { mutableStateOf(false) }
         var showModelPick by remember(showAiConfig) { mutableStateOf(false) }
