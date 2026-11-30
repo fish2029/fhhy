@@ -118,6 +118,11 @@ fun SettingsScreen(
                 ) {
                     vm.updateUi { u -> u.copy(smartCategory = it) }
                 }
+                val cacheTextSmart = remember { mutableStateOf(vm.cacheSizeText()) }
+                NormalRow(Icons.Filled.CleaningServices, "清除缓存", "当前 ${cacheTextSmart.value}") {
+                    vm.clearCache()
+                    cacheTextSmart.value = vm.cacheSizeText()
+                }
                 OptionRow("首页推荐源", ui.homeRecommend, listOf("douban", "site", "history")) {
                     vm.updateUi { u -> u.copy(homeRecommend = it) }
                 }
