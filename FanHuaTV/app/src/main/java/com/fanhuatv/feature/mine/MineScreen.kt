@@ -209,6 +209,9 @@ fun MineScreen(
                 SwitchRow(Icons.Filled.Category, "智能分类", "站源自动归类：JAR内站点 / PY站点 / 音乐 / 短剧", ui.smartCategory) { on ->
                     vm.updateUi { it.copy(smartCategory = on) }
                 }
+                NavRow(Icons.Filled.CleaningServices, "清除缓存", "清光系统/接口/直播缓存，清完自动重启") {
+                    vm.clearCache()
+                }
                 NavRow(Icons.Filled.Info, "关于", "版本信息 / 用户协议 / 隐私政策") {
                     navController.navigate(Routes.ABOUT)
                 }
