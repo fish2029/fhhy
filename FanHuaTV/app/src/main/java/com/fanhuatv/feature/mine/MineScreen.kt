@@ -46,6 +46,7 @@ fun MineScreen(
     val ui by vm.ui.collectAsStateWithLifecycle()
     var showHotUpdate by remember { mutableStateOf(false) }
     var showDanmaku by remember { mutableStateOf(false) }
+    var showClearCacheConfirm by remember { mutableStateOf(false) }
     var showAiConfig by remember { mutableStateOf(false) }
     // AI 修源配置：提前订阅，保证弹窗打开时已读到存档值（否则初始值抓到空，看起来像没保存）
     val savedAiUrl by vm.aiUrl.collectAsStateWithLifecycle()
@@ -210,7 +211,7 @@ fun MineScreen(
                     vm.updateUi { it.copy(smartCategory = on) }
                 }
                 NavRow(Icons.Filled.CleaningServices, "清除缓存", "清光系统/接口/直播缓存，清完自动重启") {
-                    vm.clearCache()
+                    showClearCacheConfirm = true
                 }
                 NavRow(Icons.Filled.Info, "关于", "版本信息 / 用户协议 / 隐私政策") {
                     navController.navigate(Routes.ABOUT)
@@ -219,6 +220,24 @@ fun MineScreen(
 
             Spacer(Modifier.height(8.dp))
         }
+    }
+
+    // 清除缓存确认弹窗：防误触，确认后深度清理并自动重启
+    if (showClearCacheConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearCacheConfirm = false },
+            title = { Text("清除缓存") },
+            text = { Text("将清光系统 / 接口 / 直播全部缓存，然后自动重启应用。接口配置、历史收藏不受影响。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showClearCacheConfirm = false
+                    vm.clearCache()
+                }) { Text("清理并重启") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearCacheConfirm = false }) { Text("取消") }
+            }
+        )
     }
 
     // 源热更新弹窗：填远程地址 + 自动拉取开关，保存后可立即刷新

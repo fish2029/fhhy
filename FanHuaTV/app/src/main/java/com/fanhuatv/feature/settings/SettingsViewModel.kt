@@ -401,6 +401,13 @@ class SettingsViewModel @Inject constructor(
      *  清完自动重启 App，重启后即全新状态。 */
     fun clearCache() {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            // 先给个看得见的提示，缓冲一下再动手，避免像误触跳页
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                android.widget.Toast.makeText(
+                    context, "正在清理缓存，应用即将重启…", android.widget.Toast.LENGTH_LONG
+                ).show()
+            }
+            kotlinx.coroutines.delay(800)
             listOfNotNull(context.cacheDir, context.externalCacheDir, context.codeCacheDir)
                 .forEach { dir -> runCatching { dir.deleteRecursively() } }
             // 先起启动页新任务，再杀当前进程，实现"清理后自动退出重启"
