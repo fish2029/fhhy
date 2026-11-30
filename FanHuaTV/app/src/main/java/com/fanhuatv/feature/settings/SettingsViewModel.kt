@@ -395,21 +395,28 @@ class SettingsViewModel @Inject constructor(
     }
 
     // ===== 缓存管理 =====
+
+    /** 深度清理：递归清光内部缓存、外部缓存、代码缓存（系统缓存/接口缓存/直播缓存全在此），
+     *  内存里的接口分类缓存、PY 内容缓存、直播频道缓存随进程重启全部归零。
+     *  清完自动重启 App，重启后即全新状态。 */
     fun clearCache() {
-        viewModelScope.launch {
-            val dirs = listOf(context.cacheDir, context.externalCacheDir)
-            var count = 0
-            dirs.forEach { dir ->
-                dir?.listFiles()?.forEach { file ->
-                    if (file.isFile && runCatching { file.delete() }.getOrDefault(false)) count++
-                }
-            }
-            _toast.value = "已清理 $count 个缓存文件"
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            listOfNotNull(context.cacheDir, context.externalCacheDir, context.codeCacheDir)
+                .forEach { dir -> runCatching { dir.deleteRecursively() } }
+            // 先起启动页新任务，再杀当前进程，实现"清理后自动退出重启"
+            val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            intent?.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED
+            )
+            runCatching { context.startActivity(intent) }
+            Runtime.getRuntime().exit(0)
         }
     }
 
     fun cacheSizeText(): String {
-        val bytes = (context.cacheDir.walkTopDown().filter { it.isFile }.map { it.length() }.sum())
+        val bytes = (listOfNotNull(context.cacheDir, context.externalCacheDir, context.codeCacheDir)
+            .sumOf { it.walkTopDown().filter { f -> f.isFile }.map { f -> f.length() }.sum() })
         return if (bytes < 1024 * 1024) "${bytes / 1024} KB" else "${bytes / (1024 * 1024)} MB"
     }
 

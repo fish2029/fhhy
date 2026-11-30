@@ -119,9 +119,8 @@ fun SettingsScreen(
                     vm.updateUi { u -> u.copy(smartCategory = it) }
                 }
                 val cacheTextSmart = remember { mutableStateOf(vm.cacheSizeText()) }
-                NormalRow(Icons.Filled.CleaningServices, "清除缓存", "当前 ${cacheTextSmart.value}") {
+                NormalRow(Icons.Filled.CleaningServices, "清除缓存", "清光系统/接口/直播缓存，清完自动重启（当前 ${cacheTextSmart.value}）") {
                     vm.clearCache()
-                    cacheTextSmart.value = vm.cacheSizeText()
                 }
                 OptionRow("首页推荐源", ui.homeRecommend, listOf("douban", "site", "history")) {
                     vm.updateUi { u -> u.copy(homeRecommend = it) }
@@ -142,9 +141,8 @@ fun SettingsScreen(
 
             SettingsSection("数据与安全") {
                 val cacheText = remember { mutableStateOf(vm.cacheSizeText()) }
-                NormalRow(Icons.Filled.CleaningServices, "清理缓存", "当前 ${cacheText.value}") {
+                NormalRow(Icons.Filled.CleaningServices, "清理缓存", "深度清理全部缓存，清完自动重启（当前 ${cacheText.value}）") {
                     vm.clearCache()
-                    cacheText.value = vm.cacheSizeText()
                 }
                 NormalRow(Icons.Filled.Backup, "备份配置", "导出为 JSON 文件") {
                     exportLauncher.launch("fanhua_backup.json")
