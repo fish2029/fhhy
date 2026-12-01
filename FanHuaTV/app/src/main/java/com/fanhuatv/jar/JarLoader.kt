@@ -6,11 +6,15 @@ import com.github.catvod.crawler.Spider
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.lang.reflect.Method
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 /**
  * Jar 爬虫包加载器。
@@ -63,6 +67,8 @@ class JarLoader(
             // 手机上就一直跑旧 jar（咕噜修了也不生效的病根）。每个地址每次启动只校验一次，
             // 校验失败（离线/超时）静默用缓存，不卡站点
             if (revalidated.add(jarUrl)) revalidate(jarUrl, file)
+            // 旧缓存的 jar 可能还带着被上游拉黑的 2.x 版本号，补一次丁
+            ensureGuluPatched(file)
             return file
         }
 
@@ -95,6 +101,8 @@ class JarLoader(
                         return null
                     }
                     jarFiles[jarUrl] = file
+                    // 新下载的 jar 同样打咕噜版本补丁（幂等，无旧版本串时原样保留）
+                    ensureGuluPatched(file)
                     // 关键：Android API 24+ 禁止从可写目录加载 dex，
                     // 必须把 jar 文件和所在目录都设为只读，DexClassLoader 才放行
                     makeJarReadOnly(file, jarDir)
@@ -150,6 +158,86 @@ class JarLoader(
         } catch (e: Exception) {
             Log.w("FanHuaTV", "jar 校验跳过，继续用缓存：${e.message}")
         }
+    }
+
+    /**
+     * 咕噜蜘蛛版本补丁：上游服务器已停用 2.x 老客户端（返回 code=4612
+     * "当前客户端版本已停用或未登记"），jar 内 Gulu 蜘蛛硬编码版本 2.1.2/212，
+     * 同长度替换为 3.1.0/310 即可恢复分类与播放（搜索协议在 3.x 有变化，另行处理）。
+     *
+     * 只处理 jar 内 classes.dex 条目；两个字节序列（含 dex 字符串 uleb128 长度前缀
+     * 0x05/0x03）在该 dex 中各只出现一次，同长度替换不破坏 dex 结构；
+     * 重写整个 zip 保证条目 CRC 一致。jar 无旧版本串（已补丁或非咕噜 jar）时原样保留。
+     */
+    private fun ensureGuluPatched(jarFile: File) {
+        var tmp: File? = null
+        try {
+            val jarDir = jarFile.parentFile ?: return
+            tmp = File(jarDir, jarFile.name + ".patch")
+            var patched = false
+            ZipInputStream(FileInputStream(jarFile)).use { zin ->
+                ZipOutputStream(FileOutputStream(tmp)).use { zout ->
+                    var entry: ZipEntry? = zin.nextEntry
+                    while (entry != null) {
+                        val name = entry.name
+                        val data = zin.readBytes()
+                        zout.putNextEntry(ZipEntry(name))
+                        if (name == "classes.dex") {
+                            val a = replaceFirst(data, GULU_OLD_VER, GULU_NEW_VER)
+                            if (a !== data) patched = true
+                            val b = replaceFirst(a, GULU_OLD_BUILD, GULU_NEW_BUILD)
+                            if (b !== a) patched = true
+                            zout.write(b)
+                        } else {
+                            zout.write(data)
+                        }
+                        zout.closeEntry()
+                        entry = zin.nextEntry
+                    }
+                }
+            }
+            if (!patched) {
+                tmp.delete()
+                return
+            }
+            // 重写缓存文件：恢复文件与目录可写 → 原子替换 → 重新只读
+            jarFile.setWritable(true)
+            makeDirWritable(jarDir)
+            if (jarFile.exists()) jarFile.delete()
+            if (!tmp.renameTo(jarFile)) {
+                Log.e("FanHuaTV", "咕噜版本补丁替换缓存失败：${jarFile.name}")
+                tmp.delete()
+                return
+            }
+            tmp = null
+            makeJarReadOnly(jarFile, jarDir)
+            Log.i("FanHuaTV", "咕噜版本补丁已应用：2.1.2/212 → 3.1.0/310")
+        } catch (e: Exception) {
+            Log.w("FanHuaTV", "咕噜版本补丁跳过：${e.message}")
+        } finally {
+            tmp?.delete()
+        }
+    }
+
+    /** 在字节数组中查找模式串的首次出现并同长度替换；找不到返回原数组引用。 */
+    private fun replaceFirst(data: ByteArray, from: ByteArray, to: ByteArray): ByteArray {
+        if (from.size != to.size) return data
+        val idx = indexOfBytes(data, from)
+        if (idx < 0) return data
+        val out = data.copyOf()
+        System.arraycopy(to, 0, out, idx, to.size)
+        return out
+    }
+
+    private fun indexOfBytes(data: ByteArray, pattern: ByteArray): Int {
+        if (pattern.isEmpty() || data.size < pattern.size) return -1
+        outer@ for (i in 0..data.size - pattern.size) {
+            for (j in pattern.indices) {
+                if (data[i + j] != pattern[j]) continue@outer
+            }
+            return i
+        }
+        return -1
     }
 
     private fun md5File(f: File): String {
@@ -276,6 +364,13 @@ class JarLoader(
     }
 
     companion object {
+        // 咕噜蜘蛛版本补丁的目标字节序列：dex 字符串带 uleb128 长度前缀，
+        // 0x05 + "2.1.2"（5 字节串）、0x03 + "212"（3 字节串），在 classes.dex 中各唯一
+        private val GULU_OLD_VER = byteArrayOf(0x05) + "2.1.2".toByteArray(Charsets.UTF_8)
+        private val GULU_NEW_VER = byteArrayOf(0x05) + "3.1.0".toByteArray(Charsets.UTF_8)
+        private val GULU_OLD_BUILD = byteArrayOf(0x03) + "212".toByteArray(Charsets.UTF_8)
+        private val GULU_NEW_BUILD = byteArrayOf(0x03) + "310".toByteArray(Charsets.UTF_8)
+
         private fun md5(s: String): String {
             return try {
                 val md = MessageDigest.getInstance("MD5")
