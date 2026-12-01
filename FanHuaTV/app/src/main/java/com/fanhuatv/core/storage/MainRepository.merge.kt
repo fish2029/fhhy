@@ -336,7 +336,12 @@ class MainRepository @Inject constructor(
             val pair = fetchAcList(site.api, site.headers)
             if (pair != null) {
                 lastDiagnostic = "「${site.name}」?ac=list：${pair.first.size} 分类 / ${pair.second.size} 影片"
-                return config.copy(categories = pair.first, homeItems = pair.second)
+                // 分类/影片必须带上真实站点 key：解析器默认盖 maccms 占位标记，
+                // 分类页拿着占位标记查不到对应站点，点分类永远是空页面
+                return config.copy(
+                    categories = pair.first.map { it.copy(siteKey = site.key) },
+                    homeItems = pair.second.map { it.copy(siteKey = site.key) }
+                )
             }
             lastDiagnostic = "「${site.name}」接口未返回数据"
             return config.copy(categories = emptyList(), homeItems = emptyList())
@@ -456,6 +461,37 @@ class MainRepository @Inject constructor(
         else runCatching { parser.parseMacCmsList(body).getOrThrow() }.getOrNull()
     }
 
+    /**
+     * 拆 MacCMS 的 vod_play_url：多源 $$$ 分隔、源内集间 # 分隔、每集 名称$地址。
+     * 与 JarRuntime.parsePlayUrlToEpisodes 同一套标准格式；无 $ 的纯 URL 也认一集。
+     */
+    private fun parseMacPlayUrl(playUrl: String, playFrom: String = ""): List<com.fanhuatv.core.model.Episode> {
+        if (playUrl.isBlank()) return emptyList()
+        return runCatching {
+            val flags = playFrom.split("$$$").map { it.trim() }
+            val sources = playUrl.split("$$$")
+            val result = mutableListOf<com.fanhuatv.core.model.Episode>()
+            sources.forEachIndexed { si, source ->
+                // 线路名与播放源按顺序对应；数量对不上时按位置命名，不瞎猜
+                val flag = flags.getOrNull(si)?.takeIf { it.isNotBlank() && flags.size == sources.size }
+                    ?: if (sources.size > 1) "线路${si + 1}" else ""
+                source.split("#").mapNotNull { ep ->
+                    val trimmed = ep.trim()
+                    if (trimmed.isBlank()) return@mapNotNull null
+                    val idx = trimmed.indexOf('$')
+                    if (idx >= 0) {
+                        val name = trimmed.substring(0, idx).trim()
+                        val url = trimmed.substring(idx + 1).trim()
+                        if (url.isNotBlank()) com.fanhuatv.core.model.Episode(name = name, url = url, playFrom = flag) else null
+                    } else {
+                        if (trimmed.startsWith("http")) com.fanhuatv.core.model.Episode(name = "", url = trimmed, playFrom = flag) else null
+                    }
+                }.forEach { result.add(it) }
+            }
+            result
+        }.getOrDefault(emptyList())
+    }
+
     /** 单个 PY 脚本的首页数据落到 AppConfig；只用它，不混入别的内容 */
     private suspend fun pyHome(
         config: AppConfig,
@@ -530,6 +566,36 @@ class MainRepository @Inject constructor(
                             it.copy(siteKey = jarSite.key, source = "jar")
                         })
                     } else {
+                        Resource.Success(emptyList())
+                    }
+                }
+            }
+
+            // ①½ MacCMS JSON 站点分类：siteKey 是站点表里的 key（首页 ?ac=list 带过来的），
+            //    必须用该站点自己的 api 查 videolist；tid 是站点私有的，不跨站点兜底。
+            //    旧数据里 siteKey 可能还是 maccms 占位标记，回退到当前配置源地址查
+            if (scriptId.isNotBlank()) {
+                val macSite = jsonSites.firstOrNull {
+                    it.key == scriptId && it.api.startsWith("http") && !it.api.contains(".py")
+                }
+                val macApi = macSite?.api ?: if (scriptId == "maccms") macCmsBase() else ""
+                if (macApi.isNotBlank()) {
+                    val sep = if (macApi.contains("?")) "&" else "?"
+                    val url = "$macApi${sep}ac=videolist&t=$tid&pg=$pg"
+                    return@withContext runCatching {
+                        val resp = withTimeoutOrNull(15_000) {
+                            if (macSite != null && macSite.headers.isNotEmpty()) api.probeUrl(url, macSite.headers)
+                            else api.fetchRaw(url)
+                        } ?: return@withContext Resource.Success(emptyList<VodItem>())
+                        val body = resp.body()?.string().orEmpty()
+                        if (!resp.isSuccessful) return@withContext Resource.Success(emptyList<VodItem>())
+                        val (_, videos) = parseMacCmsAny(body)
+                            ?: return@withContext Resource.Success(emptyList<VodItem>())
+                        Resource.Success(videos.map {
+                            it.copy(siteKey = macSite?.key ?: "maccms", source = "maccms")
+                        })
+                    }.getOrElse {
+                        android.util.Log.w("FanHuaTV", "MacCMS 分类加载失败：${it.message}")
                         Resource.Success(emptyList())
                     }
                 }
@@ -835,6 +901,12 @@ class MainRepository @Inject constructor(
         // 只有真正的 py 源才进脚本详情：json/来源丢失的片子错串进 py，
         // 会被盖上 py 标记，播放时错拿脚本解析报"parse=1 不支持"（呼噜就是这么坏的）
         val isPyItem = item.source == "py" || item.siteKey.startsWith("py_")
+        // MacCMS 站点：列表/搜索接口只给整串 vod_play_url（第01集$地址#第02集$地址…），
+        // 不拆成单集的话，详情页没有选集列表，播放器拿到的也是整串文本，直接播放失败
+        if (!isPyItem && item.episodes.isEmpty() && item.playUrl.isNotBlank()) {
+            val eps = parseMacPlayUrl(item.playUrl, item.playFrom)
+            if (eps.isNotEmpty()) return Resource.Success(item.copy(episodes = eps))
+        }
         if (!isPyItem) return Resource.Success(item)
         val scripts = pyRuntime.enabledScriptSites()
         if (scripts.isEmpty()) return Resource.Success(item)
