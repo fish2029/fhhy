@@ -275,16 +275,26 @@ public class JarLoader {
     }
 
     public Object[] proxyInvoke(Map<String, String> params) {
+        Map<String, String> jarParams = params;
         String siteKey = params == null ? null : params.get("siteKey");
         if (!TextUtils.isEmpty(siteKey)) {
-            Object[] result = proxyInvoke(proxyMethods.get(siteJarKeys.get(siteKey)), params);
+            String encSiteKey = siteKey;
+            try {
+                encSiteKey = java.net.URLEncoder.encode(siteKey, "UTF-8");
+            } catch (Throwable ignored) {
+            }
+            jarParams = new HashMap<>(params);
+            jarParams.put("siteKey", encSiteKey);
+        }
+        if (!TextUtils.isEmpty(siteKey)) {
+            Object[] result = proxyInvoke(proxyMethods.get(siteJarKeys.get(siteKey)), jarParams);
             if (result != null) return result;
         }
-        Object[] result = proxyInvoke(proxyMethods.get(recent), params);
+        Object[] result = proxyInvoke(proxyMethods.get(recent), jarParams);
         if (result != null) return result;
         for (Map.Entry<String, Method> entry : proxyMethods.entrySet()) {
             if (entry.getKey().equals(recent)) continue;
-            result = proxyInvoke(entry.getValue(), params);
+            result = proxyInvoke(entry.getValue(), jarParams);
             if (result != null) return result;
         }
         return null;
