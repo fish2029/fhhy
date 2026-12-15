@@ -1772,12 +1772,12 @@ public class ApiConfig {
 
         if (canUseType3) {
             try {
-                Spider spider = getCSP(source);
-
-                Object[] result = spider.proxy(param);
+                Object[] result = jarLoader.proxyInvoke(param);
                 if (result != null) return result;
 
-                result = jarLoader.proxyInvoke(param);
+                Spider spider = getCSP(source);
+
+                result = spider.proxy(param);
                 if (result != null) return result;
 
                 result = proxyDirect(param);
