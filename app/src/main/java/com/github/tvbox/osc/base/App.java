@@ -35,6 +35,7 @@ public class App extends MultiDexApplication {
     private static P2PClass p;
     public static String burl;
     private static String dashData;
+    public static final String BUILTIN_API_URL = "https://www.612668.xyz/T4/config.json";
 
     @Override
     public void onCreate() {
@@ -71,6 +72,10 @@ public class App extends MultiDexApplication {
             Hawk.put(HawkConfig.PLAY_TYPE, 2);
         } else if (Hawk.get(HawkConfig.PLAY_TYPE, 2) == 0) {
             Hawk.put(HawkConfig.PLAY_TYPE, 2);
+        }
+        String builtinApi = Hawk.get(HawkConfig.API_URL, "");
+        if (builtinApi == null || builtinApi.trim().isEmpty()) {
+            Hawk.put(HawkConfig.API_URL, BUILTIN_API_URL);
         }
     }
 
