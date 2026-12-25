@@ -1,27 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true" android:state_pressed="true">
-        <shape>
-            <corners android:radius="10mm" />
-            <solid android:color="@color/color_80FF0057"/>
-        </shape>
-    </item>
-    <item android:state_focused="false" android:state_pressed="true">
-        <shape>
-            <corners android:radius="10mm" />
-            <solid android:color="@color/color_80FF0057"/>
-        </shape>
-    </item>
     <item android:state_focused="true">
         <shape>
-            <corners android:radius="10mm" />
-            <solid android:color="@color/color_80FF0057"/>
+            <corners android:radius="999dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#FF7B5FE0"
+                android:endColor="#FFB06DE6" />
+            <stroke android:width="2dp" android:color="@android:color/white" />
         </shape>
     </item>
-    <item android:state_focused="false" android:state_pressed="false">
+    <item android:state_focused="false">
         <shape>
-            <corners android:radius="10mm" />
-            <solid android:color="@color/color_6C3D3D3D"/>
+            <corners android:radius="999dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#FF7B5FE0"
+                android:endColor="#FFB06DE6" />
         </shape>
     </item>
 </selector>

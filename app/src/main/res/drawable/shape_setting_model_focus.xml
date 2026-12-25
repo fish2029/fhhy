@@ -2,15 +2,21 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape>
-            <corners android:radius="@dimen/vs_5" />
-            <solid android:color="@color/color_4d3d3d3d" />
-            <stroke android:width="@dimen/vs_2" android:color="@android:color/white" />
+            <corners android:radius="999dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#FF7B5FE0"
+                android:endColor="#FFB06DE6" />
+            <stroke android:width="2dp" android:color="@android:color/white" />
         </shape>
     </item>
     <item android:state_focused="false">
         <shape>
-            <corners android:radius="@dimen/vs_5" />
-            <solid android:color="@color/color_4d3d3d3d" />
+            <corners android:radius="999dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#FF7B5FE0"
+                android:endColor="#FFB06DE6" />
         </shape>
     </item>
 </selector>

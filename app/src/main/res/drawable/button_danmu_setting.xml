@@ -2,20 +2,21 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape>
-            <corners android:radius="@dimen/vs_6" />
-            <solid android:color="@color/dialog_control_bg_focused" />
-            <stroke
-                android:width="@dimen/vs_1"
-                android:color="@color/dialog_control_stroke_focused" />
+            <corners android:radius="999dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#FF7B5FE0"
+                android:endColor="#FFB06DE6" />
+            <stroke android:width="2dp" android:color="@android:color/white" />
         </shape>
     </item>
-    <item>
+    <item android:state_focused="false">
         <shape>
-            <corners android:radius="@dimen/vs_6" />
-            <solid android:color="@color/dialog_control_bg" />
-            <stroke
-                android:width="@dimen/vs_1"
-                android:color="@color/dialog_control_stroke" />
+            <corners android:radius="999dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#FF7B5FE0"
+                android:endColor="#FFB06DE6" />
         </shape>
     </item>
 </selector>
