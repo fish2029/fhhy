@@ -978,10 +978,14 @@
         </FrameLayout>
         </LinearLayout>
             </LinearLayout>
-            <Space
+            <com.github.tvbox.osc.ui.custom.StarFlowView
+                    android:id="@+id/centerClockCalendar"
                     android:layout_width="@dimen/vs_0"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.6" />
+                    android:layout_marginLeft="@dimen/vs_12"
+                    android:layout_marginRight="@dimen/vs_12"
+                    android:layout_weight="1.2"
+                    android:focusable="false" />
             <LinearLayout
                     android:layout_width="@dimen/vs_0"
                     android:layout_height="match_parent"

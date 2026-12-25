@@ -55,6 +55,9 @@
     <color name="dialog_text_primary">#FFFFFFFF</color>
     <color name="dialog_text_hint">#80FFFFFF</color>
 
+    <!-- 全局统一底色：深紫夜，配合紫色渐变按钮 -->
+    <color name="global_bg">#FF1A1426</color>
+
 
 
 </resources>
