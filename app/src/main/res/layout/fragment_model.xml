@@ -49,13 +49,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_01" />
-
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -115,13 +108,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_02" />
-
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -174,13 +160,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_03" />
 
                     <TextView
                             android:layout_width="wrap_content"
@@ -241,13 +220,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_04" />
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -300,13 +272,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_05" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -366,13 +331,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_06" />
-
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -426,13 +384,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_07" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -494,13 +445,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_08" />
-
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -553,13 +497,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_09" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -620,13 +557,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_10" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -679,13 +609,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_11" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -746,13 +669,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_12" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -805,13 +721,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-    <ImageView
-            android:layout_width="@dimen/vs_28"
-            android:layout_height="@dimen/vs_28"
-            android:layout_marginEnd="@dimen/vs_6"
-            android:layout_marginRight="@dimen/vs_6"
-            android:src="@drawable/set_icon_13" />
-
     <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -869,13 +778,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_14" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -928,13 +830,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_15" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -995,13 +890,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_16" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1054,13 +942,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_17" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -1136,13 +1017,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_18" />
-
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1202,13 +1076,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_19" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1250,13 +1117,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_20" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -1305,13 +1165,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_21" />
 
                     <TextView
                             android:layout_width="wrap_content"
@@ -1365,13 +1218,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_22" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -1432,13 +1278,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_23" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1491,13 +1330,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_24" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -1559,13 +1391,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_25" />
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -1617,13 +1442,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_26" />
 
                     <TextView
                             android:layout_width="wrap_content"
@@ -1684,13 +1502,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_27" />
-
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1743,13 +1554,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_28" />
 
                     <TextView
                             android:layout_width="wrap_content"
@@ -1810,13 +1614,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                    <ImageView
-                            android:layout_width="@dimen/vs_28"
-                            android:layout_height="@dimen/vs_28"
-                            android:layout_marginEnd="@dimen/vs_6"
-                            android:layout_marginRight="@dimen/vs_6"
-                            android:src="@drawable/set_icon_29" />
-
                     <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1870,13 +1667,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                <ImageView
-                        android:layout_width="@dimen/vs_28"
-                        android:layout_height="@dimen/vs_28"
-                        android:layout_marginEnd="@dimen/vs_6"
-                        android:layout_marginRight="@dimen/vs_6"
-                        android:src="@drawable/set_icon_30" />
 
                 <TextView
                         android:layout_width="wrap_content"
@@ -1938,13 +1728,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_31" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -1999,13 +1782,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_32" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -2054,13 +1830,6 @@
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
 
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_33" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -2102,13 +1871,6 @@
         android:orientation="horizontal"
         android:paddingLeft="@dimen/vs_12"
         android:paddingRight="@dimen/vs_12">
-
-                        <ImageView
-                                android:layout_width="@dimen/vs_28"
-                                android:layout_height="@dimen/vs_28"
-                                android:layout_marginEnd="@dimen/vs_6"
-                                android:layout_marginRight="@dimen/vs_6"
-                                android:src="@drawable/set_icon_34" />
 
                         <TextView
                             android:layout_width="wrap_content"
