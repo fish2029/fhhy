@@ -1103,7 +1103,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginLeft="@dimen/vs_1"
                     android:layout_marginRight="@dimen/vs_1"
-                    android:layout_weight="1.2"
+                    android:layout_weight="1.0"
                     android:focusable="false" />
             <LinearLayout
                     android:layout_width="@dimen/vs_0"
