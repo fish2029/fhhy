@@ -41,7 +41,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/icon_history" />
 
                 <TextView
@@ -79,7 +78,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/icon_live" />
 
                 <TextView
@@ -117,7 +115,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/icon_search" />
 
                 <TextView
@@ -155,7 +152,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/ic_store" />
 
                 <TextView
@@ -193,7 +189,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/ic_change_line" />
 
                 <TextView
@@ -231,7 +226,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/icon_push" />
 
                 <TextView
@@ -269,7 +263,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/icon_collect" />
 
                 <TextView
@@ -307,7 +300,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/drive_icon_drive" />
 
                 <TextView
@@ -346,7 +338,6 @@
                 <ImageView
                     android:layout_width="@dimen/vs_28"
                     android:layout_height="@dimen/vs_28"
-                    android:alpha="0.75"
                     android:src="@drawable/icon_setting" />
 
                 <TextView
