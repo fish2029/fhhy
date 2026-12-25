@@ -17,7 +17,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.fongmi.android.tv.R;
+import com.github.tvbox.osc.R;
 
 import java.util.Calendar;
 import java.util.Locale;
