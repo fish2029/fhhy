@@ -982,8 +982,8 @@
                     android:id="@+id/centerClockCalendar"
                     android:layout_width="@dimen/vs_0"
                     android:layout_height="match_parent"
-                    android:layout_marginLeft="@dimen/vs_8"
-                    android:layout_marginRight="@dimen/vs_8"
+                    android:layout_marginLeft="@dimen/vs_1"
+                    android:layout_marginRight="@dimen/vs_1"
                     android:layout_weight="1.2"
                     android:focusable="false" />
             <LinearLayout

@@ -184,6 +184,12 @@ public class HomeActivity extends BaseActivity {
     private void initView() {
         this.topLayout = findViewById(R.id.topLayout);
         this.tvDate = findViewById(R.id.tvDate);
+        // 固定时间文字最小宽度：秒数变化时个别数字宽度不同会导致文字变宽变窄，
+        // 把右侧时间钉住，避免同一行的工具栏图标每秒左右挪动
+        if (this.tvDate != null) {
+            String refTime = "8888/88/88  周五  88:88:88";
+            this.tvDate.setMinWidth((int) this.tvDate.getPaint().measureText(refTime) + 2);
+        }
         this.tvName = findViewById(R.id.tvName);
         this.tvToolbar = findViewById(R.id.tvToolbar);
         if (this.tvToolbar != null) {
