@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ===== 工具栏按钮（toolbar_btn_bg + toolbar_topbar_content） ===== -->
-    <dimen name="toolbar_btn_size">40dp</dimen>
-    <dimen name="toolbar_btn_padding">5dp</dimen>
-    <dimen name="toolbar_btn_margin_h">6dp</dimen>
+    <dimen name="toolbar_btn_size">50mm</dimen>
+    <dimen name="toolbar_btn_padding">5mm</dimen>
+    <dimen name="toolbar_btn_margin_h">6mm</dimen>
     <dimen name="toolbar_btn_corner_radius">12dp</dimen>
     <dimen name="toolbar_btn_stroke_width">1.5dp</dimen>
 
     <!-- ===== 工具栏整体（TvToolbarView Java + toolbar_topbar_content） ===== -->
     <dimen name="toolbar_padding_h">19dp</dimen>
-    <dimen name="toolbar_padding_v">4dp</dimen>
+    <dimen name="toolbar_padding_v">3mm</dimen>
     <dimen name="toolbar_date_margin_start">6dp</dimen>
     <dimen name="toolbar_date_text_size">14sp</dimen>
 
